@@ -1,0 +1,55 @@
+name: Test Copier Template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        profile: [base, llm]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout template
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Render project with uvx copier
+        shell: bash
+        run: |
+          uvx copier copy --trust --defaults \
+            -d profile="${{ matrix.profile }}" \
+            -d init_git=false \
+            . "../demo-${{ matrix.profile }}"
+
+      - name: Run lint, typecheck, and tests in rendered project
+        shell: bash
+        working-directory: ../demo-${{ matrix.profile }}
+        run: |
+          uv run ruff check .
+          uv run pyright
+          uv run pytest -v
+
+      - name: Verify folder name normalization (case and separators)
+        if: matrix.profile == 'base'
+        shell: bash
+        run: |
+          for pair in "My-App:my-app:my_app" "My_App:my-app:my_app" "MyApp:my-app:my_app" "RAGService:rag-service:rag_service"; do
+            IFS=':' read -r folder expected_proj expected_pkg <<< "$pair"
+            uvx copier copy --trust --defaults \
+              -d init_git=false \
+              -d run_uv_sync=false \
+              . "../$folder"
+            grep -q "name = \"$expected_proj\"" "../$folder/pyproject.toml"
+            grep -q "module-name = \"$expected_pkg\"" "../$folder/pyproject.toml"
+            test -d "../$folder/src/$expected_pkg"
+            rm -rf "../$folder"
+          done

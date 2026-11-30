@@ -1,0 +1,49 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments
+.venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# AI data, weights, experiments & logs
+data/*
+!data/.gitkeep
+wandb/
+mlruns/
+checkpoints/
+outputs/
+logs/
+runs/
+artifacts/
+.cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.gguf
+*.h5
+*.hdf5
+*.parquet
+*.npy
+*.npz
+
+# Notebooks, caches & OS files
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db

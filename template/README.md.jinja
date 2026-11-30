@@ -1,0 +1,41 @@
+# {{ project_name }}
+
+{{ description }}
+
+## 快速开始
+
+```bash
+# 1. 复制环境变量模板并填写密钥 (Windows CMD 请使用: copy .env.example .env)
+cp .env.example .env
+
+# 2. 同步依赖
+uv sync
+
+# 3. 安装 Git 提交前检查钩子（可选，推荐）
+uv run pre-commit install
+
+# 4. 运行全量检查（Lint + 类型检查 + 测试；macOS / Linux 也可用 make check）
+uv run ruff check .
+uv run pyright
+uv run pytest -v
+```
+
+## 同步团队模板更新
+
+当上游 `python-template` 发布新版本后，可在项目根目录运行：
+
+```bash
+uvx copier update --trust
+```
+
+## 目录结构
+
+- `src/{{ package_name }}/core/`：核心模型、算法或业务领域逻辑
+- `src/{{ package_name }}/pipelines/`：数据处理、训练、推理或 Agent 编排流程
+- `src/{{ package_name }}/api/`：服务接口层（如 FastAPI / CLI）
+- `src/{{ package_name }}/utils/`：通用工具（日志、随机种子、设备自动选择）
+- `configs/`：YAML 实验与应用配置
+- `data/`：本地数据集（默认不提交 Git）
+- `notebooks/`：探索性实验 Notebook
+- `scripts/`：独立训练、评测与数据处理脚本
+- `tests/`：自动化测试

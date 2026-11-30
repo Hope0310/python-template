@@ -1,0 +1,157 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "运行当前 Python 文件",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${file}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PYTHONPATH": "${workspaceFolder}/src",
+                    "PYTHONUNBUFFERED": "1",
+                    "PYTHONUTF8": "1",
+                    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "检查环境与硬件加速 (Python / PyTorch / NumPy)",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "-c",
+                "import importlib, importlib.util, sys; print('Python:', sys.version.split()[0], '|', sys.executable); [print(f'{n}: {m.__version__}' + (f' | MPS: {hasattr(m.backends, \"mps\") and m.backends.mps.is_available()} | CUDA: {m.cuda.is_available()}' if n == 'torch' else '')) if (m := (importlib.import_module(n) if importlib.util.find_spec(n) else None)) else print(f'{n}: 未安装 (可执行 uv add {n})') for n in ('numpy', 'torch')]"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PYTHONUTF8": "1"
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "uv: 同步依赖 (uv sync)",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "sync"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Ruff: 代码检查",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "run",
+                "ruff",
+                "check",
+                "."
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pyright: 类型检查",
+            "type": "process",
+            "command": "uv",
+            "args": [
+                "run",
+                "pyright"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "代码检查 (Ruff + Pyright)",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Ruff: 代码检查",
+                "Pyright: 类型检查"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "运行 pytest 测试",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "-m",
+                "pytest",
+                "-v"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PYTHONPATH": "${workspaceFolder}/src",
+                    "PYTHONUTF8": "1",
+                    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+                }
+            },
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "启动 TensorBoard (runs)",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "-c",
+                "import importlib.util, subprocess, sys; sys.exit(subprocess.call([sys.executable, '-m', 'tensorboard.main', '--logdir', 'runs']) if importlib.util.find_spec('tensorboard') else print('未安装 tensorboard，请先运行: uv add tensorboard'))"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PYTHONUTF8": "1"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

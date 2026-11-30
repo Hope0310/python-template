@@ -1,0 +1,22 @@
+"""Basic smoke tests to verify project layout and core utilities."""
+
+import {{ package_name }}
+from {{ package_name }}.config import get_settings, load_yaml_config
+from {{ package_name }}.utils.runtime import get_device, set_seed
+
+
+def test_package_importable() -> None:
+    assert {{ package_name }} is not None
+
+
+def test_settings_and_yaml_config() -> None:
+    settings = get_settings()
+    assert settings.seed == 42
+    cfg = load_yaml_config("configs/default.yaml")
+    assert cfg["project"]["name"] == "{{ project_name }}"
+
+
+def test_runtime_helpers() -> None:
+    set_seed(42)
+    assert get_device("cpu") == "cpu"
+    assert get_device("auto") in {"cuda", "mps", "cpu"}

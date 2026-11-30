@@ -1,0 +1,82 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ description }}"
+readme = "README.md"
+requires-python = ">={{ python_version }}"
+dependencies = [
+    "pydantic-settings>=2.0",
+    "pyyaml>=6.0",
+{%- if profile in ['dl', 'full'] %}
+    "numpy>=2.0",
+    "torch>=2.5",
+    "tensorboard>=2.18",
+{%- endif %}
+{%- if profile in ['llm', 'full'] %}
+    "httpx>=0.28",
+    "openai>=1.60",
+    "tenacity>=9.0",
+{%- endif %}
+]
+
+[project.scripts]
+{{ project_name }} = "{{ package_name }}:main"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.29",
+    "pre-commit>=4.0",
+    "pyright>=1.1",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.7,<1.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "{{ package_name }}"
+
+[tool.ruff]
+line-length = 100
+extend-include = ["*.ipynb"]
+exclude = ["data", "outputs", "checkpoints", "logs", "runs", "wandb", "mlruns"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.ipynb" = ["E402", "B018"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "basic"
+include = ["src", "tests"]
+exclude = [".venv", "data", "outputs", "checkpoints", "logs", "runs", "wandb", "mlruns", "notebooks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+{% if enable_cuda_index %}
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+{% else %}
+# 如需在 Linux / Windows CUDA 机器上安装特定版本 PyTorch，可取消以下注释并按需调整 CUDA 版本：
+# [[tool.uv.index]]
+# name = "pytorch-cu124"
+# url = "https://download.pytorch.org/whl/cu124"
+# explicit = true
+#
+# [tool.uv.sources]
+# torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+{% endif -%}

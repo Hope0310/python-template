@@ -1,0 +1,14 @@
+project:
+  name: {{ project_name }}
+  seed: 42
+
+training:
+  batch_size: 32
+  learning_rate: 1.0e-4
+  epochs: 10
+  output_dir: outputs
+
+llm:
+  model: gpt-4o-mini
+  temperature: 0.2
+  max_tokens: 2048
